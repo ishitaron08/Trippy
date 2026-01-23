@@ -147,7 +147,7 @@ export default function PlaceAutocomplete({ selectedPlace, setSelectedPlace }) {
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           placeholder="Search location..."
-          className="w-full h-11 text-base pr-10"
+          className="w-full h-11 text-base pr-10 focus-visible:ring-2 focus-visible:ring-blue-500"
           aria-label="Search for a location"
           aria-expanded={suggestions.length > 0}
           aria-haspopup="listbox"
