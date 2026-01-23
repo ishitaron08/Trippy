@@ -2,8 +2,14 @@ import PlaceAutocomplete from "@/components/custom/PlaceAutocomplete";
 import React, { useContext, useEffect, useState } from "react";
 import { TripContext } from "@/context/TripContext";
 import { Input } from "@/components/ui/input";
-import { BudgetOptionList, SelectTravelesList } from "@/constants/options";
+import {
+  AI_PROMPT,
+  BudgetOptionList,
+  SelectTravelesList,
+} from "@/constants/options";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { GenerateTravelPlan } from "@/service/AIModal";
 
 function CreateTrip() {
   const { selectedPlace, setSelectedPlace } = useContext(TripContext);
@@ -24,10 +30,38 @@ function CreateTrip() {
   }, [selectedPlace]);
 
   const handleInputChange = (name, value) => {
+    if (name === "noOfDays" && value > 7) {
+      console.log("please enter days less than or equal to 7");
+    }
     setformData((prev) => ({
       ...prev,
       [name]: value,
     }));
+  };
+  const GenerateTrip = async () => {
+    if (
+      parseInt(formData.noOfDays) > 7 ||
+      !formData.location ||
+      !formData.budget ||
+      !formData.travelers ||
+      !formData.noOfDays
+    ) {
+      toast.error("please fill all the details");
+      return;
+    }
+    const myNewPrompt = AI_PROMPT.replace("{location}", formData.location)
+      .replace("{noOfDays}", formData.noOfDays)
+      .replace("{travelers}", formData.travelers)
+      .replace("{budget}", formData.budget);
+
+    console.log("Generated Prompt:", myNewPrompt);
+    try {
+      const result = await GenerateTravelPlan(myNewPrompt);
+      console.log("AI Response:", result);
+    } catch (err) {
+      console.log(err);
+      toast.error("AI request failed (quota/rate limit). Try again later.");
+    }
   };
 
   return (
@@ -58,6 +92,7 @@ function CreateTrip() {
             placeholder="Ex.3"
             type="number"
             value={formData.noOfDays}
+            className="focus-visible:ring-2 focus-visible:ring-blue-500"
             onChange={(e) => handleInputChange("noOfDays", e.target.value)}
           />
         </div>
@@ -69,7 +104,7 @@ function CreateTrip() {
             <div
               key={index}
               onClick={() => handleInputChange("budget", item.title)}
-              className="p-4 border rounded-lg hover:shadow-lg cursor-pointer"
+              className={`p-4 border rounded-lg hover:shadow-lg cursor-pointer ${formData.budget === item.title ? "border-blue-500 shadow-lg" : ""}`}
             >
               <h2 className="text-4xl">{item.icon}</h2>
               <h2 className="font-bold text-lg">{item.title}</h2>
@@ -87,7 +122,7 @@ function CreateTrip() {
             <div
               key={index}
               onClick={() => handleInputChange("travelers", item.title)}
-              className="p-4 border rounded-lg hover:shadow-lg cursor-pointer justify-items-center"
+              className={`p-4 border rounded-lg hover:shadow-lg cursor-pointer justify-items-center ${formData.travelers === item.title ? "border-blue-500 shadow-lg" : ""}`}
             >
               <h2 className="text-4xl">{item.icon}</h2>
               <h2 className="font-bold text-lg">{item.title}</h2>
@@ -97,7 +132,7 @@ function CreateTrip() {
         </div>
       </div>
       <div className="my-10 justify-end flex">
-        <Button onClick={() => console.log(formData)}>Generate Trip</Button>
+        <Button onClick={GenerateTrip}>Generate Trip</Button>
       </div>
     </div>
   );

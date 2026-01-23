@@ -6,6 +6,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import CreateTrip from './create-trip/index.jsx'
 import Header from './components/custom/header.jsx'
 import TripProvider from './context/TripContext'
+import { Toaster } from './components/ui/sonner'
 
 const router = createBrowserRouter([
   {
@@ -20,6 +21,7 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <TripProvider>
+      <Toaster />
       <Header />
       <RouterProvider router={router} />
     </TripProvider>
